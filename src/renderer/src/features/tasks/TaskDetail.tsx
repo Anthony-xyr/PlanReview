@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Category, StartTimerInput, Task, TaskInput, TaskStatus, TimeEntry } from '@shared/types'
-import type { Mutate } from '../ui'
+import type { Mutate } from '../../shared/ui'
 import { formatMinutes, parseMinutes, todayLocal } from '@shared/format'
 
 interface Props {

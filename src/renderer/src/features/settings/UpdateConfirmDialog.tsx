@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef } from 'react'
 import type { UpdateConfirmation } from '@shared/update'
-import { errorText } from '../ui'
+import { errorText } from '../../shared/ui'
 
 interface Props {
   confirmation: UpdateConfirmation

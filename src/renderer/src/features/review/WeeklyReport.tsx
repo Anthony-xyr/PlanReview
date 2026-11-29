@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AiConfigView, Insight, Suggestion, WeeklyReview } from '@shared/types'
-import { errorText, type Mutate } from '../ui'
+import { errorText, type Mutate } from '../../shared/ui'
 
 interface Props {
   week: string

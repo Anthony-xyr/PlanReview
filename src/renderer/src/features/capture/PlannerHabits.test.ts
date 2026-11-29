@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { CaptureHabit, PlanSuggestion } from '@shared/types'
 import { MAX_HABITS } from '@shared/types'
 import { PlannerDialog } from './PlannerDialog'
-import { HabitsDialog } from './HabitsDialog'
+import { HabitsDialog } from '../habits/HabitsDialog'
 
 let root: Root
 let mount: HTMLElement

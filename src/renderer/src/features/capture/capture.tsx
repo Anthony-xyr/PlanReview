@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { CaptureDraft, CaptureHabit, CaptureReparse, Category, Task, TaskInput } from '@shared/types'
 import { formatMinutes, parseMinutes } from '@shared/format'
-import { errorText } from './ui'
+import { errorText } from '../../shared/ui'
 import './capture.css'
 
 /**

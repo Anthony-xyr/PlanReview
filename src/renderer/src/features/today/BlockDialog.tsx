@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { Category, Task } from '@shared/types'
-import { Dialog, type Mutate } from '../ui'
+import { Dialog, type Mutate } from '../../shared/ui'
 import { resolveEndAt, withClock } from '@shared/plan'
 import { hhmm } from '@shared/time'
-import { CategorySelect } from './TaskDetail'
+import { CategorySelect } from '../tasks/TaskDetail'
 
 export interface BlockDraft {
   kind: 'plan' | 'entry'

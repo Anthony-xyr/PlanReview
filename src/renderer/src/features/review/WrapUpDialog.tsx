@@ -3,7 +3,7 @@ import type { OverrunReason, Settings, Task, TimeEntry } from '@shared/types'
 import { OVERRUN_REASONS } from '@shared/types'
 import { dayOf, dayRange, formatElapsed } from '@shared/time'
 import { isOverrun } from '@shared/session'
-import { Dialog, type Mutate } from '../ui'
+import { Dialog, type Mutate } from '../../shared/ui'
 import './WrapUpDialog.css'
 
 interface Props {

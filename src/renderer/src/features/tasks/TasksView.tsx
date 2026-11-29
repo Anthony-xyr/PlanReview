@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Category, StartTimerInput, Task, TaskFilter, TaskInput, TimeEntry } from '@shared/types'
-import type { Mutate } from '../ui'
+import type { Mutate } from '../../shared/ui'
 import { formatMinutes, isOverdue, parseMinutes } from '@shared/format'
 import { CategorySelect, TaskDetail } from './TaskDetail'
-import { CaptureConfirm, useSmartCapture } from '../capture'
+import { CaptureConfirm, useSmartCapture } from '../capture/capture'
 import { CategoryDialog, CategoryTabs } from './CategoryManager'
 import './TasksView.css'
 

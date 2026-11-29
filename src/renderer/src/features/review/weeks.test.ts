@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { textToWeeks, weeksToText } from './ImportDialog'
+import { textToWeeks, weeksToText } from '../capture/ImportDialog'
 
 it('周次文本互转', () => {
   expect(weeksToText([1, 2, 3, 5, 7, 8])).toBe('1-3,5,7-8')
