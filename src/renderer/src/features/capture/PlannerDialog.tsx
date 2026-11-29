@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import type { CaptureHabit, PlanReplan, PlanSuggestion } from '@shared/types'
 import { MAX_HABIT_CHARS, MAX_HABITS } from '@shared/types'
 import { hhmm } from '@shared/time'
-import { Dialog, errorText, type Mutate } from '../ui'
-import { HabitsDialog } from './HabitsDialog'
+import { Dialog, errorText, type Mutate } from '../../shared/ui'
+import { HabitsDialog } from '../habits/HabitsDialog'
 import './PlannerDialog.css'
 
 interface Props {

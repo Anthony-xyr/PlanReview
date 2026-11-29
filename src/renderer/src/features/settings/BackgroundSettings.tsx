@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react'
 import { DAY_BACKGROUND_SCHEDULE } from '@shared/background'
 import type { BackgroundFit, BackgroundMode } from '@shared/types'
-import { prepareBackgroundImage } from '../backgroundImage'
-import { errorText } from '../ui'
+import { prepareBackgroundImage } from '../../backgroundImage'
+import { errorText } from '../../shared/ui'
 import { WindowBackground } from './WindowBackground'
 
 interface Props {

@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Category, PlanBlock, Settings, StartTimerInput, Task, TimeEntry } from '@shared/types'
-import type { Mutate } from '../ui'
+import type { Mutate } from '../../shared/ui'
 import { formatMinutes } from '@shared/format'
 import { isCourseBlock } from '@shared/plan'
 import {

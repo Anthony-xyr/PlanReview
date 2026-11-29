@@ -1,9 +1,9 @@
 import type { Category, Settings, StartTimerInput, TimeEntry } from '@shared/types'
 import { dayOf } from '@shared/time'
-import { TasksView } from '../components/TasksView'
-import { TodayView } from '../components/TodayView'
-import { WeeklyView } from '../components/WeeklyView'
-import type { Mutate } from '../ui'
+import { TasksView } from '../features/tasks/TasksView'
+import { TodayView } from '../features/today/TodayView'
+import { WeeklyView } from '../features/review/WeeklyView'
+import type { Mutate } from '../shared/ui'
 import type { ActiveDialog, View } from './navigation'
 
 interface Props {

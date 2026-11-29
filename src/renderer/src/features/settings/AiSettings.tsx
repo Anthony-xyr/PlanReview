@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { AiApiFormat, AiConfigView, AiTask, HabitKind, ReasoningEffort } from '@shared/types'
 import { REASONING_EFFORTS } from '@shared/types'
-import { errorText } from '../ui'
-import { HabitsDialog } from './HabitsDialog'
+import { errorText } from '../../shared/ui'
+import { HabitsDialog } from '../habits/HabitsDialog'
 
 /** 常见服务的接口地址，选了自动填 */
 const PRESETS: { name: string; apiFormat: AiApiFormat; baseUrl: string; model: string; vision?: string }[] = [

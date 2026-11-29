@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Reminder } from '@shared/types'
-import type { ReminderActions } from './components/ReminderCard'
+import type { ReminderActions } from './ReminderCard'
 
 /** 订阅当前提醒 */
 export function useReminder(): Reminder | null {

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AiConfigView, Course, CourseMeeting, ImportFile, ScheduleDraft } from '@shared/types'
 import { calendarMonday, localCalendarKey, parseCalendarDate } from '@shared/calendarDate'
-import { Dialog, errorText } from '../ui'
-import { ACCEPT, readImportFile } from '../importFiles'
+import { Dialog, errorText } from '../../shared/ui'
+import { ACCEPT, readImportFile } from './importFiles'
 import { requiresFallbackConfirmation, scheduleImportDateError } from './scheduleImportDate'
 import './ImportDialog.css'
 

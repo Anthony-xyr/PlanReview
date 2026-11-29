@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { OVERRUN_REASONS, type OverrunReason, type Task, type TimeEntry } from '@shared/types'
-import { Dialog } from '../ui'
+import { Dialog } from '../shared/ui'
 import { formatElapsed, hhmm } from '@shared/time'
 import { isOverrun, remainingMin } from '@shared/session'
 import { formatMinutes } from '@shared/format'

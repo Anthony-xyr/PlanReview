@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { CaptureHabit, HabitKind } from '@shared/types'
 import { MAX_HABIT_CHARS, MAX_HABITS } from '@shared/types'
-import { Dialog, errorText } from '../ui'
+import { Dialog, errorText } from '../../shared/ui'
 import './HabitsDialog.css'
 
 const when = (iso: string) => new Date(iso).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' })

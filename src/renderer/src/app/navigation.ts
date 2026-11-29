@@ -2,7 +2,7 @@
 
 import type { Category, MainCommand } from '@shared/types'
 import { dayOf } from '@shared/time'
-import type { TaskViewKind } from '../components/TasksView'
+import type { TaskViewKind } from '../features/tasks/TasksView'
 
 export type View = { kind: 'today' } | { kind: 'weekly' } | TaskViewKind
 
