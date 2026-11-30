@@ -16,6 +16,7 @@ export interface PlanBlock {
 }
 
 export type EntrySource = 'timer' | 'manual'
+export type TimerMode = 'planned' | 'open'
 
 export type OverrunReason = 'estimate' | 'scope' | 'interrupted' | 'record_error' | 'unknown'
 
@@ -38,6 +39,8 @@ export interface TimeEntry {
   /** null 表示正在计时 */
   endAt: string | null
   source: EntrySource
+  /** null for records created before timer modes were added or entered manually */
+  timerMode: TimerMode | null
   note: string
   /** 本次计划到几点结束；延长会推后它，但不改原计划 */
   targetEndAt: string | null
@@ -66,6 +69,7 @@ export interface StartTimerInput {
   title?: string
   categoryId?: string | null
   planBlockId?: string | null
+  mode?: TimerMode
   /** 本次时长；不填时用计划块的结束时间或默认时长 */
   durationMin?: number | null
 }

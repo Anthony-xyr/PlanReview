@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Category, Task } from '@shared/types'
 import { Dialog, type Mutate } from '../../shared/ui'
 import { resolveEndAt, withClock } from '@shared/plan'
-import { hhmm } from '@shared/time'
+import { hhmm, hhmmss, MIN_MS } from '@shared/time'
 import { CategorySelect } from '../tasks/TaskDetail'
 
 export interface BlockDraft {
@@ -28,13 +28,17 @@ interface Props {
 export function BlockDialog({ draft, tasks, categories, mutate, onClose }: Props) {
   const isPlan = draft.kind === 'plan'
   const live = draft.endAt === null
+  const precise = !isPlan && !live && Date.parse(draft.endAt!) - Date.parse(draft.startAt) < MIN_MS
+  const clock = precise ? hhmmss : hhmm
+  const originalStart = clock(draft.startAt)
+  const originalEnd = draft.endAt ? clock(draft.endAt) : ''
   // 已删除任务的条目，taskId 为空，按自由名称处理
   const [mode, setMode] = useState<'task' | 'free'>(draft.taskId || (!draft.id && tasks.length) ? 'task' : 'free')
   const [taskId, setTaskId] = useState(draft.taskId ?? tasks[0]?.id ?? '')
   const [title, setTitle] = useState(draft.taskId ? '' : (draft.title ?? ''))
   const [categoryId, setCategoryId] = useState(draft.categoryId ?? '')
-  const [start, setStart] = useState(hhmm(draft.startAt))
-  const [end, setEnd] = useState(draft.endAt ? hhmm(draft.endAt) : '')
+  const [start, setStart] = useState(originalStart)
+  const [end, setEnd] = useState(originalEnd)
 
   // 编辑时任务列表里可能没有这个任务（已完成），补上
   const taskOptions = draft.taskId && !tasks.some((t) => t.id === draft.taskId) ? [{ id: draft.taskId, title: draft.title ?? '' }, ...tasks] : tasks
@@ -107,11 +111,11 @@ export function BlockDialog({ draft, tasks, categories, mutate, onClose }: Props
         <div className="field-row">
           <label className="field">
             <span>开始</span>
-            <input type="time" required value={start} onChange={(e) => setStart(e.target.value)} />
+            <input type="time" step={precise ? 1 : undefined} required value={start} onChange={(e) => setStart(e.target.value)} />
           </label>
           <label className="field">
             <span>结束</span>
-            {live ? <input disabled value="计时中" /> : <input type="time" required value={end} onChange={(e) => setEnd(e.target.value)} />}
+            {live ? <input disabled value="计时中" /> : <input type="time" step={precise ? 1 : undefined} required value={end} onChange={(e) => setEnd(e.target.value)} />}
           </label>
         </div>
 

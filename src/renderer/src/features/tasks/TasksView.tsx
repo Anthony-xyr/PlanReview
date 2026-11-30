@@ -138,7 +138,7 @@ export function TasksView({ view, categories, version, mutate, running, onStartT
       showCat={opts.showCat ?? true}
       onSelect={() => setSelectedId(t.id)}
       onUpdate={(p) => update(t.id, p)}
-      onStart={() => onStartTimer({ taskId: t.id })}
+      onStart={() => onStartTimer({ taskId: t.id, title: t.title })}
     />
   )
 

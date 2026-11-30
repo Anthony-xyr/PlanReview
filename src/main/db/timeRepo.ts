@@ -34,6 +34,7 @@ interface EntryRow extends Omit<BlockRow, 'end_at' | 'task_status' | 'course_id'
   plan_block_id: string | null
   end_at: string | null
   source: TimeEntry['source']
+  timer_mode: TimeEntry['timerMode']
   note: string
   target_end_at: string | null
   planned_min: number | null
@@ -74,6 +75,7 @@ function toEntry(r: EntryRow): TimeEntry {
     startAt: r.start_at,
     endAt: r.end_at,
     source: r.source,
+    timerMode: r.timer_mode,
     note: r.note,
     targetEndAt: r.target_end_at,
     plannedMin: r.planned_min,
@@ -384,9 +386,10 @@ export class TimeRepo {
     this.assertNoOverlap(now, new Date(nowDate.getTime() + 1).toISOString(), null)
 
     // 本次时长：显式指定 > 计划块剩余 > 默认值；显式传 null 表示不设
-    let planned = input.durationMin ?? null
-    if (input.durationMin === undefined) {
-      if (block && block.endAt > now) planned = Math.round((new Date(block.endAt).getTime() - nowDate.getTime()) / 60_000)
+    let planned: number | null = null
+    if (input.mode !== 'open') {
+      if (input.durationMin !== undefined) planned = input.durationMin
+      else if (block && block.endAt > now) planned = Math.round((new Date(block.endAt).getTime() - nowDate.getTime()) / 60_000)
       else planned = this.getSettings().defaultSessionMin
     }
     if (planned != null && planned < 1) planned = null
@@ -396,10 +399,10 @@ export class TimeRepo {
     this.db
       .prepare(
         `INSERT INTO time_entries (id, task_id, title, category_id, plan_block_id, start_at, end_at, source, updated_at,
-           target_end_at, planned_min)
-         VALUES (?, ?, ?, ?, ?, ?, NULL, 'timer', ?, ?, ?)`
+           target_end_at, planned_min, timer_mode)
+         VALUES (?, ?, ?, ?, ?, ?, NULL, 'timer', ?, ?, ?, ?)`
       )
-      .run(id, taskId, title, categoryId, input.planBlockId ?? null, now, now, target, planned)
+      .run(id, taskId, title, categoryId, input.planBlockId ?? null, now, now, target, planned, input.mode ?? null)
     if (taskId) this.db.prepare(`UPDATE tasks SET status = 'active' WHERE id = ? AND status = 'inbox'`).run(taskId)
     return this.getEntry(id)!
   }
@@ -438,7 +441,8 @@ export class TimeRepo {
           .run(nowIso, nowIso, cur.taskId)
     }
 
-    if (now.getTime() - new Date(cur.startAt).getTime() < MIN_ENTRY_MS) {
+    const minimumDuration = cur.timerMode === 'open' ? 1 : MIN_ENTRY_MS
+    if (now.getTime() - Date.parse(cur.startAt) < minimumDuration) {
       this.deleteEntry(cur.id)
       return { entry: null, discarded: true }
     }

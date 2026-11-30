@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Category, DayMood, DaySummary, OverrunReason, Task, TimeEntry } from '@shared/types'
 import { OVERRUN_REASONS } from '@shared/types'
 import { formatMinutes } from '@shared/format'
+import { elapsedMin } from '@shared/session'
 import { hhmm, shiftDay } from '@shared/time'
 import { Dialog, type Mutate } from '../../shared/ui'
 import './DailyReviewDialog.css'
@@ -92,7 +93,7 @@ export function DailyReviewDialog({ day, categories, mutate, onClose, onSwitchDa
       </Dialog>
     )
 
-  const empty = s.plannedMin === 0 && s.actualMin === 0
+  const empty = s.plannedMin === 0 && s.actualMin === 0 && s.unplanned.length === 0
   const maxBar = Math.max(1, ...s.byCategory.map((c) => Math.max(c.plannedMin, c.actualMin)))
 
   return (
@@ -158,7 +159,7 @@ export function DailyReviewDialog({ day, categories, mutate, onClose, onSwitchDa
                   <ul>
                     {s.unplanned.map((e) => (
                       <li key={e.id}>
-                        {e.title} <span className="muted">{fm(minutes(e))}</span>
+                        {e.title} <span className="muted">{duration(e)}</span>
                       </li>
                     ))}
                   </ul>
@@ -173,7 +174,7 @@ export function DailyReviewDialog({ day, categories, mutate, onClose, onSwitchDa
               {s.needReason.map(({ entry: e, plannedMin }) => (
                 <div key={e.id} className="dr-reason-row">
                   <span>
-                    {e.title} <span className="muted">做了 {fm(minutes(e))}，原定 {fm(plannedMin)}</span>
+                    {e.title} <span className="muted">做了 {duration(e)}，原定 {fm(plannedMin)}</span>
                   </span>
                   <span className="reasons">
                     {OVERRUN_REASONS.map((r) => (
@@ -232,7 +233,9 @@ export function DailyReviewDialog({ day, categories, mutate, onClose, onSwitchDa
   )
 }
 
-function minutes(e: TimeEntry): number {
-  const end = e.endAt ? new Date(e.endAt).getTime() : Date.now()
-  return Math.round((end - new Date(e.startAt).getTime()) / 60_000)
+function duration(e: TimeEntry): string {
+  const minutes = elapsedMin(e)
+  if (minutes >= 1) return fm(Math.round(minutes))
+  const seconds = Math.floor(minutes * 60)
+  return seconds > 0 ? `${seconds} 秒` : '不到 1 秒'
 }

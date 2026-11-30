@@ -81,7 +81,7 @@ export function TaskDetail({ taskId, categories, onClose, onSelect, mutate, vers
           {task.estimateMin != null && <> / 总估时 {formatMinutes(task.estimateMin)}</>}
         </div>
         {task.status !== 'done' && task.status !== 'dropped' && (
-          <button onClick={() => onStartTimer({ taskId: task.id })} disabled={running?.taskId === task.id}>
+          <button onClick={() => onStartTimer({ taskId: task.id, title: task.title })} disabled={running?.taskId === task.id}>
             {running?.taskId === task.id ? '计时中' : '▶ 开始计时'}
           </button>
         )}

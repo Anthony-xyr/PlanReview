@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Category, Settings, StartTimerInput, Task, TimeEntry } from '@shared/types'
 import { dayOf } from '@shared/time'
 import { SoftwareUpdateBanner, useSoftwareUpdate } from './features/settings/SoftwareUpdate'
-import { TimerBar } from './timer/Timer'
+import { StartTimerOptions, TimerBar } from './timer/Timer'
 import { ReminderCard } from './shared/ReminderCard'
-import { errorText, type Mutate } from './shared/ui'
+import { Dialog, errorText, type Mutate } from './shared/ui'
 import { reminderActions, useReminder } from './shared/reminderActions'
 import { DialogHost } from './app/DialogHost'
 import { resolveCommandAction, type ActiveDialog, type ToolActionId, type View } from './app/navigation'
@@ -24,6 +24,7 @@ export function App() {
   const [backgroundImage, setBackgroundImage] = useState<string | null>()
   const [running, setRunning] = useState<TimeEntry | null>(null)
   const [runningTask, setRunningTask] = useState<Task | null>(null)
+  const [pendingStart, setPendingStart] = useState<StartTimerInput | null>(null)
   const [toast, setToast] = useState<{ text: string; error?: boolean } | null>(null)
   const reminder = useReminder()
   const softwareUpdate = useSoftwareUpdate()
@@ -106,7 +107,7 @@ export function App() {
     }
   }, [])
 
-  const startTimer = (input: StartTimerInput) => mutate(() => window.api.entries.start(input))
+  const startTimer = (input: StartTimerInput) => setPendingStart(input)
 
   if (!settings) return null
   const isCustomTitleBar = window.api.win.platform === 'win32'
@@ -172,7 +173,8 @@ export function App() {
               reminder={reminder}
               {...reminderActions(reminder, mutate, {
                 onStop: () => setDialog({ kind: 'stop' }),
-                onWrapUp: () => setDialog({ kind: 'wrap-up' })
+                onWrapUp: () => setDialog({ kind: 'wrap-up' }),
+                onStartTimer: setPendingStart
               })}
             />
           </div>
@@ -195,6 +197,19 @@ export function App() {
         <div className={`toast ${toast.error ? 'is-error' : ''}`} role={toast.error ? 'alert' : 'status'}>
           {toast.text}
         </div>
+      )}
+
+      {pendingStart && (
+        <Dialog title="选择计时方式" onClose={() => setPendingStart(null)}>
+          {pendingStart.title && <p className="timer-options-task">{pendingStart.title}</p>}
+          <StartTimerOptions onSelect={(mode) => {
+            setPendingStart(null)
+            void mutate(() => window.api.entries.start({ ...pendingStart, mode }))
+          }} />
+          <div className="dialog-actions">
+            <button className="secondary" onClick={() => setPendingStart(null)}>取消</button>
+          </div>
+        </Dialog>
       )}
 
       <DialogHost

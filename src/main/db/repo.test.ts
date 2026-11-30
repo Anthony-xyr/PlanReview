@@ -17,7 +17,7 @@ afterEach(() => db.close())
 describe('schema', () => {
   it('迁移可重复执行，并预置默认大类', () => {
     migrate(db)
-    expect(db.prepare('PRAGMA user_version').get()).toMatchObject({ user_version: 11 })
+    expect(db.prepare('PRAGMA user_version').get()).toMatchObject({ user_version: 12 })
     expect(repo.listCategories().map((c) => c.name)).toEqual(['学习', '课程作业', '项目', '生活', '娱乐'])
   })
 
@@ -36,7 +36,9 @@ describe('schema', () => {
     if (!locations) db.exec('ALTER TABLE plan_blocks DROP COLUMN location')
     if (!habits) db.exec('DROP TABLE planner_habits')
     else db.exec("INSERT INTO planner_habits (id, text, created_at, updated_at) VALUES ('keep-habit', '原有习惯', '2026-09-01', '2026-09-01')")
-    db.exec(`DROP TABLE background_image; PRAGMA user_version = ${version}`)
+    db.exec(`DROP TABLE background_image; ALTER TABLE time_entries DROP COLUMN timer_mode; PRAGMA user_version = ${version}`)
+    db.exec(`INSERT INTO time_entries (id, title, start_at, end_at, source, updated_at)
+      VALUES ('old-entry', '旧记录', '2026-09-01T00:00:00.000Z', NULL, 'timer', 'original')`)
 
     const insertCourse = db.prepare(`
       INSERT INTO courses (id,name,location,meetings,term_start,updated_at) VALUES (?, ?, ?, ?, '2026-09-09', '2026-09-01')
@@ -74,8 +76,11 @@ describe('schema', () => {
     }
     for (let attempt = 0; attempt < 2; attempt++) {
       migrate(db)
-      expect(db.prepare('PRAGMA user_version').get()).toMatchObject({ user_version: Math.max(version, 11) })
+      expect(db.prepare('PRAGMA user_version').get()).toMatchObject({ user_version: Math.max(version, 12) })
       expect(db.prepare('SELECT id FROM background_image').all()).toEqual([])
+      expect(db.prepare('SELECT id, end_at, timer_mode FROM time_entries').all()).toEqual([
+        { id: 'old-entry', end_at: null, timer_mode: null }
+      ])
       const rows = db.prepare('SELECT id, location, updated_at FROM plan_blocks').all()
       expect(Object.fromEntries(rows.map((r) => [r.id, r.location]))).toEqual(expected)
       expect(rows.every((r) => r.updated_at === 'original')).toBe(true)

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Reminder } from '@shared/types'
+import type { Reminder, StartTimerInput } from '@shared/types'
 import type { ReminderActions } from './ReminderCard'
 
 /** 订阅当前提醒 */
@@ -29,10 +29,11 @@ export function useReminder(): Reminder | null {
 export function reminderActions(
   r: Reminder,
   run: <T>(fn: () => Promise<T>) => Promise<T | undefined>,
-  handlers: { onStop: () => void; onWrapUp: () => void }
+  handlers: Pick<ReminderActions, 'onStop' | 'onWrapUp'> & { onStartTimer: (input: StartTimerInput) => void }
 ): ReminderActions {
   return {
-    ...handlers,
+    onStop: handlers.onStop,
+    onWrapUp: handlers.onWrapUp,
     onExtend: (min) =>
       run(async () => {
         await window.api.entries.extend(min)
@@ -49,7 +50,7 @@ export function reminderActions(
         const blocks = await window.api.plan.list(new Date(Date.now() - 86_400_000).toISOString(), new Date(Date.now() + 86_400_000).toISOString())
         const b = blocks.find((x) => x.id === blockId)
         if (!b) throw new Error('计划已经不存在了')
-        await window.api.entries.start({ taskId: b.taskId, title: b.taskId ? undefined : b.title, categoryId: b.categoryId, planBlockId: b.id })
+        handlers.onStartTimer({ taskId: b.taskId, title: b.title, categoryId: b.categoryId, planBlockId: b.id })
       }),
     onDismiss: (scope) => run(() => window.api.reminders.dismiss(r.id, scope)),
     onSnooze: (min) => run(() => window.api.reminders.snooze(r.id, min))

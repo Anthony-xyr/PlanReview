@@ -202,7 +202,9 @@ const migrations: (string | ((db: DatabaseSync) => void))[] = [
   // M10：地点列及逐次地点回填，并修复同版本号的不同旧库结构。
   reconcilePlanLocations,
   // M11：图片单独存放，避免提醒和其他窗口刷新时反复读取大字段。
-  createBackgroundImage
+  createBackgroundImage,
+  // M12：计时方式。已有记录沿用原来的停止规则。
+  reconcileTimerMode
 ]
 
 // 默认大类颜色：按固定顺序取自经过色盲校验的分类色板（相邻两色在各类色觉下都能分清）
@@ -234,6 +236,7 @@ export function migrate(db: DatabaseSync): void {
   if (current >= 10) inTransaction(db, () => {
     reconcilePlanLocations(db)
     if (current >= 11) db.exec(createBackgroundImage)
+    if (current >= 12) reconcileTimerMode(db)
   })
 }
 
@@ -254,6 +257,12 @@ function reconcilePlanLocations(db: DatabaseSync): void {
     db.exec("ALTER TABLE plan_blocks ADD COLUMN location TEXT NOT NULL DEFAULT ''")
   }
   backfillPlanLocations(db)
+}
+
+function reconcileTimerMode(db: DatabaseSync): void {
+  if (!db.prepare("SELECT 1 FROM pragma_table_info('time_entries') WHERE name = 'timer_mode'").get()) {
+    db.exec("ALTER TABLE time_entries ADD COLUMN timer_mode TEXT CHECK (timer_mode IN ('planned', 'open'))")
+  }
 }
 
 function seedCategories(db: DatabaseSync): void {

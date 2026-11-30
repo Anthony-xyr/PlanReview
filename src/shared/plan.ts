@@ -33,8 +33,8 @@ export function matchesBlockEntry(
 /** 将 'HH:MM' 设置到 base 所在的本地日期上 */
 export function withClock(base: Date | string, clock: string): Date {
   const d = new Date(base instanceof Date ? base.getTime() : base)
-  const [h, m] = clock.split(':').map(Number)
-  d.setHours(h, m, 0, 0)
+  const [h, m, s = 0] = clock.split(':').map(Number)
+  d.setHours(h, m, s, 0)
   return d
 }
 
