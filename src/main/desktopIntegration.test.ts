@@ -45,6 +45,7 @@ vi.mock('electron', async () => {
     getSize() { return [this.bounds.width, this.bounds.height] }
     isVisible() { return this.visible }
     isDestroyed() { return this.destroyed }
+    isFocused() { return false }
     isMinimized() { return false }
     showInactive() { if (this.destroyed) throw new Error('窗口已销毁'); this.visible = true; this.emit('show') }
     show() { this.showInactive() }
@@ -88,6 +89,7 @@ function invoke(channel: string, win: Electron.BrowserWindow, args: unknown[] = 
 }
 const main = () => state.windows[0]
 const float = () => state.windows.find(w => w !== main() && !w.isDestroyed() && !(w as unknown as { options: { type?: string } }).options.type)!
+const timerWin = () => state.windows.find(w => !w.isDestroyed() && (w as unknown as { options: { focusable?: boolean } }).options.focusable === false)!
 const overlays = () => state.windows.filter(w => (w as unknown as { options: { type?: string } }).options.type === 'panel')
 function capture() {
   const callback = vi.mocked(globalShortcut.register).mock.calls.at(-1)?.[1]
@@ -250,5 +252,23 @@ describe('真实主进程的悬浮窗与覆盖层协作（Electron 边界替身�
     powerMonitor.emit('resume')
     expect(main().webContents.send).toHaveBeenCalledWith('system-resume')
     expect(float().webContents.send).not.toHaveBeenCalledWith('system-resume')
+  })
+  it('Windows 计时中定时轮询与系统恢复会重新置顶顶部计时条且不抢焦点', async () => {
+    await boot('win32')
+    invoke('entries:start', main(), [{ title: '专注测试' }])
+    const timer = timerWin()
+    timer.emit('ready-to-show')
+    expect(timer.isVisible()).toBe(true)
+
+    vi.mocked(timer.setAlwaysOnTop).mockClear()
+    vi.mocked(timer.focus).mockClear()
+    await vi.advanceTimersByTimeAsync(15_000)
+    expect(timer.setAlwaysOnTop).toHaveBeenCalledWith(true, 'floating')
+    expect(timer.focus).not.toHaveBeenCalled()
+
+    vi.mocked(timer.setAlwaysOnTop).mockClear()
+    powerMonitor.emit('resume')
+    expect(timer.setAlwaysOnTop).toHaveBeenCalledWith(true, 'floating')
+    expect(timer.focus).not.toHaveBeenCalled()
   })
 })

@@ -19,7 +19,10 @@ import { DesktopWindows, resourcePath } from './desktop/windows'
 import { createAppMenu, DesktopTray, showReminderNotification } from './desktop/tray'
 import { SystemSettingsApplier } from './desktop/settingsApplier'
 
-const onResume = () => windows.mainContents()?.send(IPC_EVENTS.resume)
+const onResume = () => {
+  windows.mainContents()?.send(IPC_EVENTS.resume)
+  tick()
+}
 
 const TICK_MS = 15_000
 const isMac = process.platform === 'darwin'

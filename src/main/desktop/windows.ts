@@ -247,7 +247,12 @@ export class DesktopWindows {
       this.createFloatWindow()
     } else if (this.floatReady) {
       // 覆盖层正在显示时不能把普通窗口再 show 回来，否则又是两个卡片
-      if (!coverFullscreen && !this.floatWin.isVisible()) this.floatWin.showInactive()
+      if (!coverFullscreen) {
+        if (!this.floatWin.isVisible()) this.floatWin.showInactive()
+        if (process.platform === 'win32' && !this.floatWin.isFocused()) {
+          this.floatWin.setAlwaysOnTop(true, 'floating')
+        }
+      }
       this.focusCapture()
     }
   }
