@@ -108,12 +108,25 @@ export class TimerWindow {
   private syncVisibility(): void {
     if (!this.win || !this.ready) return
     this.workspaces.update(this.win, this.visible && !this.hideInFullscreen)
-    if (this.visible && !this.win.isVisible()) this.win.showInactive()
-    else if (!this.visible && this.win.isVisible()) this.win.hide()
+    if (this.visible) {
+      if (!this.win.isVisible()) this.win.showInactive()
+      this.ensureWindowsTopmost()
+    } else if (this.win.isVisible()) {
+      this.win.hide()
+    }
+  }
+
+  private ensureWindowsTopmost(): void {
+    // Windows click-through/non-focusable topmost windows can slip behind active apps after sleep,
+    // display changes, or Z-order shifts; re-asserting HWND_TOPMOST restores order without stealing focus.
+    if (process.platform === 'win32' && this.win && !this.win.isDestroyed() && this.ready && this.visible) {
+      this.win.setAlwaysOnTop(true, 'floating')
+    }
   }
 
   private readonly displayChanged = () => {
     this.position()
+    this.ensureWindowsTopmost()
     this.sendState()
   }
 
@@ -127,6 +140,7 @@ export class TimerWindow {
     const next = timerBounds(screen.getPrimaryDisplay().workArea, this.width)
     if (next.x !== current.x || next.y !== current.y || next.width !== current.width || next.height !== current.height) {
       this.win.setBounds(next)
+      this.ensureWindowsTopmost()
     }
   }
 

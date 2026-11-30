@@ -96,6 +96,40 @@ it('仅可见时轮询，推送靠近状态，隐藏或销毁时停止并解绑�
   expect(vi.getTimerCount()).toBe(0)
 })
 
+it('Windows 下显示、周期刷新与屏幕变化时会重新置顶防覆盖，且不抢占焦点', async () => {
+  Object.defineProperty(process, 'platform', { ...originalPlatform, value: 'win32' })
+  const { screen } = await import('electron')
+  const load = vi.fn(async (_win: Electron.BrowserWindow, _hash: string) => {})
+  const controller = new TimerWindow(() => ({}), load, new MacWorkspaces(() => undefined))
+  controller.update(entry, true, true)
+  const [win] = load.mock.calls[0]
+  vi.mocked(win.setAlwaysOnTop).mockClear()
+
+  win.emit('ready-to-show')
+  expect(win.isVisible()).toBe(true)
+  expect(win.setAlwaysOnTop).toHaveBeenCalledWith(true, 'floating')
+
+  vi.mocked(win.setAlwaysOnTop).mockClear()
+  controller.update(entry, true, true)
+  expect(win.setAlwaysOnTop).toHaveBeenCalledWith(true, 'floating')
+
+  vi.mocked(win.setAlwaysOnTop).mockClear()
+  screen.emit('display-metrics-changed')
+  expect(win.setAlwaysOnTop).toHaveBeenCalledWith(true, 'floating')
+
+  controller.update(entry, false, true)
+  expect(win.isVisible()).toBe(false)
+  vi.mocked(win.setAlwaysOnTop).mockClear()
+  screen.emit('display-metrics-changed')
+  expect(win.setAlwaysOnTop).not.toHaveBeenCalled()
+
+  controller.update(entry, true, true)
+  expect(win.isVisible()).toBe(true)
+  expect(win.setAlwaysOnTop).toHaveBeenCalledWith(true, 'floating')
+
+  controller.dispose()
+})
+
 it('creates a click-through timer on darwin using only Electron APIs and follows the Mac workspace setting', async () => {
   Object.defineProperty(process, 'platform', { ...originalPlatform, value: 'darwin' })
   vi.useFakeTimers()
