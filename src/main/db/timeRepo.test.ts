@@ -131,6 +131,23 @@ describe('plan blocks', () => {
 })
 
 describe('timer', () => {
+  it('自由计时保留短于一分钟的实际记录和原来的计划时段', () => {
+    const task = repo.capture('写报告')
+    const block = time.createBlock({ taskId: task.id, startAt: at('11:30'), endAt: at('13:00') })
+    const entry = time.start({ taskId: task.id, planBlockId: block.id, mode: 'open', durationMin: 90 })
+    expect(time.running()).toMatchObject({
+      startAt: at('12:00'), endAt: null, targetEndAt: null, plannedMin: null, timerMode: 'open', planBlockId: block.id
+    })
+
+    clock = new Date('2026-10-15T12:00:20.000Z')
+    const stopped = time.stop({ complete: true })
+    expect(stopped).toMatchObject({ discarded: false, entry: { id: entry.id, endAt: clock.toISOString() } })
+    expect(time.running()).toBeNull()
+    expect(time.listEntries(at('00:00'), at('23:59'))).toEqual([stopped.entry])
+    expect(time.getBlock(block.id)).toMatchObject({ startAt: block.startAt, endAt: block.endAt })
+    expect(repo.getTask(task.id)?.status).toBe('done')
+  })
+
   it('结束本次投入与完成任务分开', () => {
     const t = repo.capture('写报告')
     time.start({ taskId: t.id })
@@ -152,7 +169,7 @@ describe('timer', () => {
   })
 
   it('不足 1 分钟的计时丢弃', () => {
-    time.start({ title: '误点' })
+    time.start({ title: '误点', mode: 'planned' })
     clock = new Date(clock.getTime() + 30_000)
     expect(time.stop({})).toEqual({ entry: null, discarded: true })
     expect(time.listEntries(at('00:00'), at('23:59'))).toHaveLength(0)

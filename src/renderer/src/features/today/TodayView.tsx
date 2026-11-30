@@ -10,6 +10,7 @@ import {
   dayOf,
   dayRange,
   hhmm,
+  hhmmss,
   layoutLanes,
   minutesFrom,
   overlapMin,
@@ -329,7 +330,8 @@ export function TodayView({ settings, categories, version, mutate, running, onSt
           const { lane, lanes: n } = lanes[i] ?? { lane: 0, lanes: 1 }
           const short = (e - s) * PX_PER_MIN < 34
           const isCopy = it === preview
-          const time = `${hhmm(addMinutes(dayStart, s))}–${it.live ? '进行中' : hhmm(addMinutes(dayStart, e))}`
+          const clock = kind === 'entry' && !it.live && it.e - it.s < 1 ? hhmmss : hhmm
+          const time = `${clock(addMinutes(dayStart, s))}–${it.live ? '进行中' : clock(addMinutes(dayStart, e))}`
           return (
             <div
               key={isCopy ? `copy:${it.id}` : it.id}
@@ -361,7 +363,7 @@ export function TodayView({ settings, categories, version, mutate, running, onSt
                   className="block-start"
                   aria-label={`开始计时「${it.title}」`}
                   onPointerDown={(ev) => ev.stopPropagation()}
-                  onClick={() => onStartTimer({ taskId: it.taskId, title: it.taskId ? undefined : it.title, categoryId: it.cat, planBlockId: it.id })}
+                  onClick={() => onStartTimer({ taskId: it.taskId, title: it.title, categoryId: it.cat, planBlockId: it.id })}
                 >
                   ▶
                 </button>
@@ -457,7 +459,7 @@ export function TodayView({ settings, categories, version, mutate, running, onSt
                     )}
                     <button
                       className="link"
-                      onClick={() => onStartTimer({ taskId: t.id })}
+                      onClick={() => onStartTimer({ taskId: t.id, title: t.title })}
                       disabled={running?.taskId === t.id}
                     >
                       {running?.taskId === t.id ? '计时中' : '▶ 开始'}

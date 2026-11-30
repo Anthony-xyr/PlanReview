@@ -60,7 +60,7 @@ export function DialogHost({
           onConfirm={async (input) => {
             close()
             const r = await mutate(() => window.api.entries.stop(input))
-            if (r?.discarded) showToast('这次不到 1 分钟，没有保存记录')
+            if (r?.discarded) showToast(running.timerMode === 'open' ? '计时时间太短，没有保存记录' : '这次不到 1 分钟，没有保存记录')
             else if (r) showToast(input.complete ? '已结束并完成任务' : '已结束本次投入，任务留在待办里')
           }}
         />

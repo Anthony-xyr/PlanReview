@@ -7,4 +7,7 @@
 .timer-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .timer-left { font-size: 12px; opacity: .85; }
 .timerbar button.secondary { padding: 4px 10px; }
+.timer-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.timer-options button { flex: 1 1 auto; white-space: normal; }
+.timer-options-task { margin: 0 0 10px; color: var(--muted); overflow-wrap: anywhere; }
 .choice-row { display: flex; gap: 8px; flex-wrap: wrap; }

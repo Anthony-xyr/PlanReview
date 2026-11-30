@@ -64,6 +64,7 @@ export function makeTimeEntry(overrides: Partial<TimeEntry> = {}): TimeEntry {
     startAt: DEFAULT_START,
     endAt: null,
     source: 'timer',
+    timerMode: null,
     note: '',
     targetEndAt: null,
     plannedMin: null,

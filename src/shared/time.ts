@@ -48,6 +48,11 @@ export function hhmm(t: Date | string): string {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
+export function hhmmss(t: Date | string): string {
+  const d = new Date(t)
+  return `${hhmm(d)}:${String(d.getSeconds()).padStart(2, '0')}`
+}
+
 /** 'HH:MM' 转成这一天内的分钟偏移（早于起点的算到次日） */
 export function clockToOffset(clock: string, dayStartHour: number): number {
   const [h, m] = clock.split(':').map(Number)

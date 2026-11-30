@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from 'react'
-import type { Category, PlanBlock, Settings, StartTimerInput, Task, TimeEntry } from '@shared/types'
+import type { Category, PlanBlock, Settings, StartTimerInput, Task, TimeEntry, TimerMode } from '@shared/types'
 import { dayOf, dayRange, formatElapsed, hhmm } from '@shared/time'
 import { hotkeyLabel } from '@shared/format'
 import { remainingMin } from '@shared/session'
 import { ReminderCard } from '../shared/ReminderCard'
+import { StartTimerOptions } from '../timer/Timer'
 import { errorText } from '../shared/ui'
 import { platformName } from '../platform'
 import { reminderActions, useReminder } from '../shared/reminderActions'
@@ -34,8 +35,10 @@ export function FloatApp() {
   const [captureExpanded, setCaptureExpanded] = useState(false)
   const [captureFocus, setCaptureFocus] = useState(0)
   const [{ open: pickerOpen, query }, dispatchPicker] = useReducer(pickerState, closedPicker)
+  const [pendingStart, setPendingStart] = useState<StartTimerInput | null>(null)
   const [starting, setStarting] = useState(false)
   const pickerId = useId()
+  const startOptionsId = useId()
   const reminder = useReminder()
   const rootRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -70,14 +73,17 @@ export function FloatApp() {
     const offData = window.api.events.onDataChanged(() => { void load() })
     const offFocus = window.api.onFocusCapture(() => {
       dispatchPicker({ type: 'reset' })
+      setPendingStart(null)
       setCaptureExpanded(true)
       setCaptureFocus((n) => n + 1)
     })
     void window.api.win.floatReady().catch((err: unknown) => console.error(err))
     const t = setInterval(() => setNow(new Date()), 1000)
     const onVisibility = () => {
-      if (document.hidden) dispatchPicker({ type: 'reset' })
-      else {
+      if (document.hidden) {
+        dispatchPicker({ type: 'reset' })
+        setPendingStart(null)
+      } else {
         setNow(new Date())
         void load()
       }
@@ -104,8 +110,8 @@ export function FloatApp() {
   }, [captureExpanded, captureFocus])
 
   useLayoutEffect(() => {
-    if (pickerOpen) pickerSearch.current?.focus()
-  }, [pickerOpen])
+    if (pickerOpen && !pendingStart) pickerSearch.current?.focus()
+  }, [pickerOpen, pendingStart])
 
   // 窗口高度跟随内容
   useLayoutEffect(() => {
@@ -168,13 +174,14 @@ export function FloatApp() {
   const tasksForPicker = unscheduled.filter((t) => matchesPickerQuery([t.title, ...t.tags, categoryNames.get(t.categoryId ?? '')], query))
   const plansForPicker = upcoming.filter((b) => matchesPickerQuery([b.title, b.location, categoryNames.get(b.categoryId ?? ''), hhmm(b.startAt)], query))
 
-  const start = async (input: StartTimerInput) => {
-    if (startPending.current) return
+  const start = async (mode: TimerMode) => {
+    if (!pendingStart || startPending.current) return
     startPending.current = true
     setStarting(true)
     try {
       await run(async () => {
-        const entry = await window.api.entries.start(input)
+        const entry = await window.api.entries.start({ ...pendingStart, mode })
+        setPendingStart(null)
         dispatchPicker({ type: 'reset' })
         return entry
       })
@@ -183,7 +190,7 @@ export function FloatApp() {
       setStarting(false)
     }
   }
-  const startPlan = (block: PlanBlock) => start(planTimerInput(block, new Date()))
+  const selectPlan = (block: PlanBlock) => setPendingStart({ ...planTimerInput(block, new Date()), title: block.title })
 
   const pickerKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!pickerOpen || event.nativeEvent.isComposing || event.keyCode === 229) return
@@ -221,14 +228,28 @@ export function FloatApp() {
         </button>
       </div>
 
-      <div className="float-content">
+      {pendingStart && (
+        <section className="float-content float-timer-options" aria-labelledby={startOptionsId} onKeyDown={(event) => {
+          if (event.key === 'Escape' && !starting) setPendingStart(null)
+        }}>
+          <div className="float-timer-options-head">
+            <h2 id={startOptionsId}>选择计时方式</h2>
+            <button className="link" type="button" disabled={starting} onClick={() => setPendingStart(null)}>取消</button>
+          </div>
+          {pendingStart.title && <p className="timer-options-task">{pendingStart.title}</p>}
+          <StartTimerOptions disabled={starting} onSelect={(mode) => { void start(mode) }} />
+        </section>
+      )}
+
+      <div className="float-content" hidden={pendingStart !== null}>
         {reminder && (
           <ReminderCard
             compact
             reminder={reminder}
             {...reminderActions(reminder, run, {
               onStop: () => window.api.win.openMain('stop'),
-              onWrapUp: () => window.api.win.openMain('wrap-up')
+              onWrapUp: () => window.api.win.openMain('wrap-up'),
+              onStartTimer: setPendingStart
             })}
           />
         )}
@@ -236,7 +257,7 @@ export function FloatApp() {
         {!smart.pending && (running ? (
           <div className="float-now">
             <div className="float-label">
-              <span className="pulse" aria-hidden /> 正在进行
+              <span className="pulse" aria-hidden /> {running.timerMode === 'open' && left === null ? '自由计时中' : '正在进行'}
             </div>
             <div className="float-title">{running.title}</div>
             <div className="float-time">
@@ -264,7 +285,7 @@ export function FloatApp() {
               <button
                 className="small"
                 disabled={starting}
-                onClick={() => void startPlan(current)}
+                onClick={() => selectPlan(current)}
               >
                 ▶ 开始
               </button>
@@ -282,7 +303,7 @@ export function FloatApp() {
             <span className="muted">下一件</span>
             <span className="float-next-title">{next.title}</span>
             <span className="muted">{hhmm(next.startAt)}</span>
-            <button className="small secondary" disabled={starting} aria-label={`提前开始「${next.title}」`} onClick={() => void startPlan(next)}>
+            <button className="small secondary" disabled={starting} aria-label={`提前开始「${next.title}」`} onClick={() => selectPlan(next)}>
               提前开始
             </button>
           </div>
@@ -304,7 +325,7 @@ export function FloatApp() {
                     <li key={t.id}>
                       <button type="button" className="float-picker-item" disabled={starting || running?.taskId === t.id}
                         aria-label={`${running?.taskId === t.id ? '计时中' : running ? '切换到' : '开始'}「${t.title}」`}
-                        onClick={() => void start({ taskId: t.id })}>
+                        onClick={() => setPendingStart({ taskId: t.id, title: t.title })}>
                         <span className="float-picker-title" title={t.title}>{t.title}</span>
                         <span className="float-picker-meta">
                           {running?.taskId === t.id && <small className="float-picker-category">计时中</small>}
@@ -319,7 +340,7 @@ export function FloatApp() {
                   <ul>{plansForPicker.map((b) => (
                     <li key={b.id}>
                       <button type="button" className="float-picker-item" disabled={starting} aria-label={`提前开始「${b.title}」，${hhmm(b.startAt)}`}
-                        onClick={() => void startPlan(b)}>
+                        onClick={() => selectPlan(b)}>
                         <span className="float-picker-title" title={b.title}>{b.title}</span>
                         <span className="float-picker-meta">
                           <small className="float-picker-clock">{hhmm(b.startAt)}</small>
@@ -373,8 +394,8 @@ export function FloatApp() {
             />
           </div>
         )}
-        {flash && <div role={flash.error ? 'alert' : 'status'} className={`float-flash ${flash.error ? 'is-error' : ''}`}>{flash.text}</div>}
       </div>
+      {flash && <div role={flash.error ? 'alert' : 'status'} className={`float-flash ${flash.error ? 'is-error' : ''}`}>{flash.text}</div>}
     </div>
   )
 }

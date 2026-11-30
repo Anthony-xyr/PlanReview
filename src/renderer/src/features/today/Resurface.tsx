@@ -70,7 +70,7 @@ export function ResurfacePanel({ day, isToday, version, categories, mutate, onSt
           {!t.nextStep && t.notes && <span className="muted">{t.notes.slice(0, 40)}</span>}
         </div>
         <div className="rs-actions">
-          <button className="link" onClick={() => onStartTimer({ taskId: t.id })}>
+          <button className="link" onClick={() => onStartTimer({ taskId: t.id, title: t.title })}>
             ▶ 现在做
           </button>
           {t.status === 'inbox' || kind === 'due' ? (
@@ -108,7 +108,7 @@ export function ResurfacePanel({ day, isToday, version, categories, mutate, onSt
           <div className="muted">昨天说好今天先做</div>
           <div className="rs-title">{data.firstThing.title}</div>
           {data.firstThing.nextStep && <div className="next">下一步：{data.firstThing.nextStep}</div>}
-          <button className="secondary" onClick={() => onStartTimer({ taskId: data.firstThing!.id })}>
+          <button className="secondary" onClick={() => onStartTimer({ taskId: data.firstThing!.id, title: data.firstThing!.title })}>
             ▶ 开始
           </button>
         </div>

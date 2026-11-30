@@ -99,7 +99,7 @@ it('v0.3.0 的既有 planner_habits 数据升级后完整保留', () => {
     migrate(old); migrate(old)
     expect(new HabitRepo(old).get(c.id)).toEqual(c)
     expect(new HabitRepo(old, 'planner').get(p.id)).toEqual(p)
-    expect(old.prepare('PRAGMA user_version').get()!.user_version).toBe(11)
+    expect(old.prepare('PRAGMA user_version').get()!.user_version).toBe(12)
     expect(old.prepare('PRAGMA integrity_check').get()!.integrity_check).toBe('ok')
   } finally { old.close() }
 })
@@ -111,7 +111,7 @@ it.each(cases([8, 11]))('旧库 v%i 缺少排程表时由已有迁移修复，�
     migrate(old)
     expect(new HabitRepo(old).list()).toEqual([c])
     expect(new HabitRepo(old, 'planner').list()).toEqual([])
-    expect(old.prepare('PRAGMA user_version').get()!.user_version).toBe(11)
+    expect(old.prepare('PRAGMA user_version').get()!.user_version).toBe(12)
     migrate(old)
     expect(new HabitRepo(old).list()).toEqual([c])
   } finally { old.close() }

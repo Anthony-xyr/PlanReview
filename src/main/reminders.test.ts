@@ -184,7 +184,7 @@ describe('session timer', () => {
     const t = repo.capture('a')
     expect(time.start({ taskId: t.id }).plannedMin).toBe(DEFAULT_SETTINGS.defaultSessionMin)
     const b = time.createBlock({ taskId: t.id, startAt: local(13, 30).toISOString(), endAt: local(15).toISOString() })
-    const e = time.start({ taskId: t.id, planBlockId: b.id })
+    const e = time.start({ taskId: t.id, planBlockId: b.id, mode: 'planned' })
     expect(e.plannedMin).toBe(60)
     expect(e.targetEndAt).toBe(local(15).toISOString())
     expect(time.start({ title: 'x', durationMin: null }).targetEndAt).toBeNull()

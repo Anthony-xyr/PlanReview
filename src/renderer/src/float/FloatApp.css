@@ -6,6 +6,9 @@ html.is-float, html.is-float body { background: transparent; overflow: hidden; }
 }
 .float-bar { display: flex; align-items: center; flex-shrink: 0; gap: 6px; padding: 6px 6px 4px 10px; -webkit-app-region: drag; }
 .float-content { min-height: 0; overflow-y: auto; }
+.float-timer-options { padding: 8px 12px 12px; }
+.float-timer-options-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.float-timer-options-head h2 { font-size: 13px; }
 .float-brand { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 .float-drag { flex: 1; font-size: 12px; color: var(--muted); }
 .float-btn { -webkit-app-region: no-drag; background: none; border: 0; color: var(--muted); padding: 0 6px; font-size: 14px; line-height: 20px; }

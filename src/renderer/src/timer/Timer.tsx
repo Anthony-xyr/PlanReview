@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { OVERRUN_REASONS, type OverrunReason, type Task, type TimeEntry } from '@shared/types'
+import { OVERRUN_REASONS, type OverrunReason, type Task, type TimeEntry, type TimerMode } from '@shared/types'
 import { Dialog } from '../shared/ui'
 import { formatElapsed, hhmm } from '@shared/time'
 import { isOverrun, remainingMin } from '@shared/session'
@@ -14,6 +14,19 @@ export function useTick(ms: number) {
   }, [ms])
 }
 
+export function StartTimerOptions({ disabled, onSelect }: { disabled?: boolean; onSelect: (mode: TimerMode) => void }) {
+  return (
+    <div className="timer-options">
+      <button className="secondary" type="button" autoFocus disabled={disabled} onClick={() => onSelect('planned')}>
+        按计划计时
+      </button>
+      <button className="secondary" type="button" disabled={disabled} onClick={() => onSelect('open')}>
+        自由计时（手动结束）
+      </button>
+    </div>
+  )
+}
+
 /** 顶部常驻的计时条：任何页面都能看到正在做什么、还剩多久 */
 export function TimerBar({ running, onStop, onExtend }: { running: TimeEntry; onStop: () => void; onExtend: () => void }) {
   useTick(1000)
@@ -22,7 +35,7 @@ export function TimerBar({ running, onStop, onExtend }: { running: TimeEntry; on
   return (
     <div className={`timerbar ${over ? 'is-over' : ''}`} role="status">
       <span className="pulse" aria-hidden />
-      <span>正在进行</span>
+      <span>{running.timerMode === 'open' && left === null ? '自由计时中' : '正在进行'}</span>
       <strong className="timer-title">{running.title}</strong>
       <span className="elapsed">{formatElapsed(Date.now() - new Date(running.startAt).getTime())}</span>
       {left !== null && (
